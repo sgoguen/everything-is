@@ -18,14 +18,13 @@ public static class FunIsomorphisms
     private static List<BigInteger> Set2Fun(List<BigInteger> set)
     {
         var ns = set.OrderBy(x => x).ToList();
-        int l = ns.Count;
+        var l = ns.Count;
         var xs = ns.Select(n => n + 1).ToList();
-        var xsExtended = new List<BigInteger>(xs);
-        xsExtended.Add(0);
-        var xsPrepended = new List<BigInteger> { 0 };
+        List<BigInteger> xsExtended = [..xs, 0];
+        List<BigInteger> xsPrepended = [0];
         xsPrepended.AddRange(xs);
         var differences = new List<BigInteger>();
-        for (int i = 0; i < Math.Min(xsExtended.Count, xsPrepended.Count); i++)
+        for (var i = 0; i < Math.Min(xsExtended.Count, xsPrepended.Count); i++)
         {
             differences.Add(xsExtended[i] - xsPrepended[i]);
         }

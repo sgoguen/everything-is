@@ -10,7 +10,7 @@ namespace EverythingIsCS;
 ///   digraph2dag = map (\(x,y) -> (x, y+x+1))
 ///   dag2digraph = map (\(x,y) -> (x, y-x-1))
 /// </summary>
-public static class DAG
+public static class Dag
 {
     public static List<(BigInteger, BigInteger)> Digraph2Dag(List<(BigInteger, BigInteger)> ps)
     {

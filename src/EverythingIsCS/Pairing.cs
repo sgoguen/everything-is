@@ -37,3 +37,17 @@ public static class Pairing
         return (f(xsEven), f(xsOdd));
     }
 }
+
+public class PairingTests
+{
+    [Fact]
+    public void TestBitpair()
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            var pair = Pairing.Bitunpair(i);
+            var n = Pairing.Bitpair(pair);
+            Assert.Equal(i, n);
+        }
+    }
+} 

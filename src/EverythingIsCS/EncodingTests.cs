@@ -80,12 +80,12 @@ public class EncodingTests
     }
 
     [Fact]
-    public void TestClistIsomorphism()
+    public void TestCListIsomorphism()
     {
         // Try converting a natural number to a CList and back.
         BigInteger n = 123456789;
-        var clist = CListConversions.Nat2Cons(n);
-        var n2 = CListConversions.Cons2Nat(clist);
+        var list = CListConversions.Nat2Cons(n);
+        var n2 = CListConversions.Cons2Nat(list);
         Assert.Equal(n, n2);
     }
 
@@ -109,7 +109,7 @@ public class EncodingTests
         {
             (0,1),(1,2),(0,2),(1,3),(2,3),(3,4),(4,5),(1,6)
         };
-        var dagIso = DAG.DagIso();
+        var dagIso = Dag.DagIso();
         var encoded = dagIso.Forward(dagEdges);
         var roundtrip = dagIso.Reverse(encoded);
         Assert.Equal(dagEdges, roundtrip);

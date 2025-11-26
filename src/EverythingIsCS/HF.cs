@@ -4,14 +4,9 @@ namespace EverythingIsCS;
 /// A hereditarily finite tree (or set) is represented as a node that carries a (possibly empty) list of children.
 /// (This corresponds to Haskell’s: data T = H [T])
 /// </summary>
-public class HF
+public class HF(List<HF> children)
 {
-    public List<HF> Children { get; }
-
-    public HF(List<HF> children)
-    {
-        Children = children;
-    }
+    public List<HF> Children { get; } = children;
 
     public override string ToString()
     {
@@ -22,7 +17,7 @@ public class HF
         return "H(" + inner + ")";
     }
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         return obj is HF other && Children.SequenceEqual(other.Children);
     }

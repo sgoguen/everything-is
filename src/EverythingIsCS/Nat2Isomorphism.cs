@@ -23,15 +23,15 @@ public static class Nat2Isomorphism
 
     public static (BigInteger, BigInteger) EncodePair(BigInteger z)
     {
-        BigInteger M = z.Sqrt();
-        BigInteger M2 = M * M;
-        return z - M2 < M ? (z - M2, M) : (M, M2 + 2 * M - z);
+        var m = z.Sqrt();
+        var m2 = m * m;
+        return z - m2 < m ? (z - m2, m) : (m, m2 + 2 * m - z);
     }
 
     public static BigInteger DecodePair((BigInteger, BigInteger) p)
     {
-        (BigInteger x, BigInteger y) = p;
-        BigInteger M = BigInteger.Max(x, y);
-        return M * M + M + x - y;
+        var (x, y) = p;
+        var m = BigInteger.Max(x, y);
+        return m * m + m + x - y;
     }
 }
