@@ -7,3 +7,6 @@ obj/
 *.log
 *.vs/
 *.ncrunch*
+
+# JetBrains Rider
+.idea/

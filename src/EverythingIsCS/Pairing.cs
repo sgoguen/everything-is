@@ -1,0 +1,39 @@
+using System.Numerics;
+
+namespace EverythingIsCS;
+
+/// <summary>
+/// This module encodes a pair of natural numbers as a single natural number.
+/// </summary>
+public static class Pairing
+{
+    /// <summary>
+    /// bitpair: given a pair (i,j), compute:
+    ///   bitpair(i,j) = set2nat(evens(i) ++ odds(j))
+    /// where evens(i) = map (2*) (nat2set i) and odds(j) = map (succ . (2*)) (nat2set j)
+    /// </summary>
+    public static BigInteger Bitpair((BigInteger, BigInteger) pair)
+    {
+        var (i, j) = pair;
+        var evens = NatIsomorphisms.Nat2Set(i).Select(x => 2 * x).ToList();
+        var odds = NatIsomorphisms.Nat2Set(j).Select(x => 2 * x + 1).ToList();
+        var combined = evens.Concat(odds).ToList();
+        return NatIsomorphisms.Set2Nat(combined);
+    }
+
+    /// <summary>
+    /// bitunpair: given n, compute the pair (i,j) such that
+    ///   i = set2nat(map (/2) (evens-part)) and
+    ///   j = set2nat(map (/2) (odds-part))
+    /// where the even/odd parts are partitioned from nat2set n.
+    /// </summary>
+    public static (BigInteger, BigInteger) Bitunpair(BigInteger n)
+    {
+        var xs = NatIsomorphisms.Nat2Set(n);
+        var xsEven = xs.Where(x => x % 2 == 0).ToList();
+        var xsOdd = xs.Where(x => x % 2 != 0).ToList();
+        BigInteger f(IEnumerable<BigInteger> list) =>
+            NatIsomorphisms.Set2Nat(list.Select(x => x / 2).ToList());
+        return (f(xsEven), f(xsOdd));
+    }
+}
