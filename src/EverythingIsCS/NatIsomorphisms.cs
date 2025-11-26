@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Numerics;
 
 namespace EverythingIsCS;
@@ -25,7 +26,7 @@ public static class NatIsomorphisms
             throw new ArgumentOutOfRangeException(nameof(n), "n must be nonnegative");
 
         var result = new List<BigInteger>();
-        int exponent = 0;
+        var exponent = 0;
         while (n > 0)
         {
             if ((n & 1) == 1)
@@ -42,12 +43,20 @@ public static class NatIsomorphisms
     /// </summary>
     public static BigInteger Set2Nat(List<BigInteger> set)
     {
-        BigInteger n = 0;
-        foreach (var exponent in set)
+        return set.Aggregate(BigInteger.Zero, (n, exp) => n + (BigInteger.One << (int)exp));
+    }
+}
+
+public class NatIsomorphismTests
+{
+    [Fact]
+    public void TestNat2SetAndBack()
+    {
+        for (var i = 0; i < 100; i++)
         {
-            // shift left by exponent; note: exponent is small enough to cast to int
-            n += BigInteger.One << (int)exponent;
+            var set = NatIsomorphisms.Nat2Set(i);
+            var n = NatIsomorphisms.Set2Nat(set);
+            Assert.Equal(i, n);
         }
-        return n;
     }
 }

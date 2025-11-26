@@ -35,3 +35,17 @@ public static class Nat2Isomorphism
         return m * m + m + x - y;
     }
 }
+
+public class Nat2IsomorphismTests
+{
+    [Fact]
+    public void EncodeDecodeTest()
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            var pair = Nat2Isomorphism.EncodePair(i);
+            var n = Nat2Isomorphism.DecodePair(pair);
+            Assert.Equal(i, n);
+        }
+    }
+}
