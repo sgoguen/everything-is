@@ -31,3 +31,19 @@ public static class Hypergraphs
         return iso.Compose(FunIsomorphisms.Set());
     }
 }
+
+public class HypergraphsTests
+{
+    [Fact]
+    public static void TestIsomorphisms()
+    {
+        for (int i = 0; i < 100; i++)
+        {
+            var set1 = NatIsomorphisms.Nat2Set(i);
+            var graph = Hypergraphs.Set2Hypergraph(set1);
+            var set2 = Hypergraphs.Hypergraph2Set(graph);
+            Assert.Equal(set1.Count, set2.Count);
+            Assert.Equal(set1, set2);
+        }
+    }
+}
