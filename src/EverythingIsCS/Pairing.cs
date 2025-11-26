@@ -13,13 +13,13 @@ public static class Pairing
     ///   bitpair(i,j) = set2nat(evens(i) ++ odds(j))
     /// where evens(i) = map (2*) (nat2set i) and odds(j) = map (succ . (2*)) (nat2set j)
     /// </summary>
-    public static BigInteger Bitpair((BigInteger, BigInteger) pair)
+    public static BigInteger BitPair((BigInteger, BigInteger) pair)
     {
         var (i, j) = pair;
-        var evens = NatIsomorphisms.Nat2Set(i).Select(x => 2 * x).ToList();
-        var odds = NatIsomorphisms.Nat2Set(j).Select(x => 2 * x + 1).ToList();
-        var combined = evens.Concat(odds).ToList();
-        return NatIsomorphisms.Set2Nat(combined);
+        var evens = Nat2SetConversion.Nat2Set(i).Select(x => 2 * x).ToList();
+        var odds = Nat2SetConversion.Nat2Set(j).Select(x => 2 * x + 1).ToList();
+        var combined = evens.Concat(odds).ToFrozenSet();
+        return Nat2SetConversion.Set2Nat(combined);
     }
 
     /// <summary>
@@ -28,7 +28,7 @@ public static class Pairing
     ///   j = set2nat(map (/2) (odds-part))
     /// where the even/odd parts are partitioned from nat2set n.
     /// </summary>
-    public static (BigInteger, BigInteger) Bitunpair(BigInteger n)
+    public static (BigInteger, BigInteger) BitUnpair(BigInteger n)
     {
         var xs = Nat2SetConversion.Nat2Set(n);
         var xsEven = xs.Where(x => x % 2 == 0).ToList();
@@ -46,8 +46,8 @@ public class PairingTests
     {
         for (var i = 0; i < 100; i++)
         {
-            var pair = Pairing.Bitunpair(i);
-            var n = Pairing.Bitpair(pair);
+            var pair = Pairing.BitUnpair(i);
+            var n = Pairing.BitPair(pair);
             Assert.Equal(i, n);
         }
     }

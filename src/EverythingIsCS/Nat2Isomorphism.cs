@@ -11,8 +11,8 @@ public static class Nat2Isomorphism
     public static Iso<(BigInteger, BigInteger), List<BigInteger>> Nat2()
     {
         var isoPair = new Iso<(BigInteger, BigInteger), BigInteger>(
-            forward: Pairing.Bitpair,
-            reverse: Pairing.Bitunpair
+            forward: Pairing.BitPair,
+            reverse: Pairing.BitUnpair
         );
         return isoPair.Compose(NatIsomorphisms.Nat());
     }

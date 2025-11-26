@@ -22,12 +22,12 @@ public static class CListConversions
     {
         if (!IsCons(n))
             throw new Exception("Not a cons value");
-        return Pairing.Bitunpair((n - 1) / 2);
+        return Pairing.BitUnpair((n - 1) / 2);
     }
 
     public static BigInteger Cons(BigInteger x, BigInteger y)
     {
-        return 2 * Pairing.Bitpair((x, y)) + 1;
+        return 2 * Pairing.BitPair((x, y)) + 1;
     }
 
     public static CList Nat2Cons(BigInteger n)

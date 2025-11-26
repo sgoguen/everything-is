@@ -64,8 +64,8 @@ public class EncodingTests
     public void TestPairing()
     {
         var pair = ((BigInteger)60, (BigInteger)26);
-        var n = Pairing.Bitpair(pair);
-        var pair2 = Pairing.Bitunpair(n);
+        var n = Pairing.BitPair(pair);
+        var pair2 = Pairing.BitUnpair(n);
         Assert.Equal(pair, pair2);
     }
 

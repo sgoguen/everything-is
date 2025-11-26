@@ -14,12 +14,12 @@ public static class Graphs
 {
     public static List<BigInteger> Digraph2Set(List<(BigInteger, BigInteger)> ps)
     {
-        return ps.Select(p => Pairing.Bitpair(p)).ToList();
+        return ps.Select(p => Pairing.BitPair(p)).ToList();
     }
 
     public static List<(BigInteger, BigInteger)> Set2Digraph(List<BigInteger> ns)
     {
-        return ns.Select(n => Pairing.Bitunpair(n)).ToList();
+        return ns.Select(n => Pairing.BitUnpair(n)).ToList();
     }
 
     public static Iso<List<(BigInteger, BigInteger)>, List<BigInteger>> DigraphIso()
