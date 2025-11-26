@@ -1,0 +1,9 @@
+# .NET Files and folders
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+*.vs/
+*.ncrunch*
