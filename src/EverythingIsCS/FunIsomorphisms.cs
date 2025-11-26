@@ -11,6 +11,16 @@ namespace EverythingIsCS;
 /// </summary>
 public static class FunIsomorphisms
 {
+    extension(IReadOnlySet<BigInteger> set1)
+    {
+        IReadOnlyList<BigInteger> ToFun() => Set2Fun(set1);
+    }
+    
+    extension(IReadOnlyList<BigInteger> list)
+    {
+        IReadOnlySet<BigInteger> ToSet() => Fun2Set(list).ToFrozenSet();
+    }    
+    
     public static Iso<List<BigInteger>, List<BigInteger>> Set()
     {
         return new(Set2Fun, Fun2Set);
@@ -50,7 +60,7 @@ public static class FunIsomorphisms
         return funList;
     }
     
-    public static List<BigInteger> Fun2Set(List<BigInteger> fun)
+    public static List<BigInteger> Fun2Set(IReadOnlyList<BigInteger> fun)
     {
         var increments = fun.Select(n => n + 1).ToList();
         var scan = new List<BigInteger> { 0 };
