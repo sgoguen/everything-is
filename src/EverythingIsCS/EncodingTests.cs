@@ -139,7 +139,7 @@ public class EncodingTests
     public void TestNth()
     {
         // For example, using the nat encoder itself.
-        var natEnc = NatIsomorphisms.Nat();
+        var natEnc = Nat2SetConversion.Nat();
         // nth nat 42 should be the same as natEnc.Reverse( natEnc.Forward(42) )
         //		var result = EncoderHelpers.Nth(natEnc.Compose(FunIsomorphisms.Set()), 42, natEnc);
         //		Assert.Equal(42, NatIsomorphisms.Set2Nat(result));

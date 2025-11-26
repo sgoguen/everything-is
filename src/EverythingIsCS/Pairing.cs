@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Numerics;
 
 namespace EverythingIsCS;
@@ -29,11 +30,11 @@ public static class Pairing
     /// </summary>
     public static (BigInteger, BigInteger) Bitunpair(BigInteger n)
     {
-        var xs = NatIsomorphisms.Nat2Set(n);
+        var xs = Nat2SetConversion.Nat2Set(n);
         var xsEven = xs.Where(x => x % 2 == 0).ToList();
         var xsOdd = xs.Where(x => x % 2 != 0).ToList();
         BigInteger f(IEnumerable<BigInteger> list) =>
-            NatIsomorphisms.Set2Nat(list.Select(x => x / 2).ToList());
+            Nat2SetConversion.Set2Nat(list.Select(x => x / 2).ToFrozenSet());
         return (f(xsEven), f(xsOdd));
     }
 }

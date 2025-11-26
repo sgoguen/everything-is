@@ -8,6 +8,7 @@ namespace EverythingIsCS;
 /// A natural number is encoded as the set of exponents at which its binary expansion has a 1.
 /// (For example, 42 (binary 101010) becomes [1,3,5].)
 /// </summary>
+[Obsolete("Use Nat2SetConversion instead")]
 public static class NatIsomorphisms
 {
     /// <summary>
