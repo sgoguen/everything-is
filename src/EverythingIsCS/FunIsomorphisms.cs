@@ -32,7 +32,24 @@ public static class FunIsomorphisms
         var funList = differences.Take(l).Select(d => d - 1).ToList();
         return funList;
     }
-
+    
+    public static List<BigInteger> Set2Fun(IReadOnlySet<BigInteger> set)
+    {
+        var ns = set.OrderBy(x => x).ToList();
+        var l = ns.Count;
+        var xs = ns.Select(n => n + 1).ToList();
+        List<BigInteger> xsExtended = [..xs, 0];
+        List<BigInteger> xsPrepended = [0];
+        xsPrepended.AddRange(xs);
+        var differences = new List<BigInteger>();
+        for (var i = 0; i < Math.Min(xsExtended.Count, xsPrepended.Count); i++)
+        {
+            differences.Add(xsExtended[i] - xsPrepended[i]);
+        }
+        var funList = differences.Take(l).Select(d => d - 1).ToList();
+        return funList;
+    }
+    
     public static List<BigInteger> Fun2Set(List<BigInteger> fun)
     {
         var increments = fun.Select(n => n + 1).ToList();
@@ -48,12 +65,12 @@ public static class FunIsomorphisms
 
 public class FunIsomorphismTests
 {
-    [Fact(Skip="Needs fixing")]
+    [Fact()]
     public void TestRoundTrip()
     {
         for (int i = 0; i < 100; i++)
         {
-            var set1 = NatIsomorphisms.Nat2Set(i);
+            var set1 = Nat2SetConversion.Nat2Set(i);
             var list = FunIsomorphisms.Set2Fun(set1);
             var set2 = FunIsomorphisms.Fun2Set(list);
             Assert.Equal(set1, set2);
