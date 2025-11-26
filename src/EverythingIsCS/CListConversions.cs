@@ -51,3 +51,17 @@ public static class CListConversions
         throw new Exception("Unknown CList variant");
     }
 }
+
+public class CListTests
+{
+    [Fact]
+    public static void TestIsomorphisms()
+    {
+        for (BigInteger i = 0; i < 100; i++)
+        {
+            var list = CListConversions.Nat2Cons(i);
+            var n2 = CListConversions.Cons2Nat(list);
+            Assert.Equal(i, n2);
+        }
+    }
+}
