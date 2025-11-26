@@ -15,3 +15,22 @@ public static class Hff
         return hyloIso.Compose(NatIsomorphisms.Nat());
     }
 }
+
+public class HffTests
+{
+    [Fact]
+    public static void HffIsomorphisms()
+    {
+        var iso = Hff.HffIso();
+        for (var i = 0; i < 100; i++)
+        {
+            var set1 = NatIsomorphisms.Nat2Set(i);
+            var set1b = Nat2SetConversion.Nat2Set(i).ToList();
+            Assert.Equal(set1, set1b);
+            var hf = iso.Reverse(set1);
+            var set2 = iso.Forward(hf);
+            Assert.Equal(set1.Count, set2.Count);
+            Assert.Equal(set1, set2);
+        }
+    }
+}
