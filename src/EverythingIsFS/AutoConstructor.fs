@@ -1,259 +1,6 @@
 module EverythingIsFS.AutoConstructor
 
-
-////////////////////////////////////////////////////////////////////////
-///  The Gödelian Toolkit
-////////////////////////////////////////////////////////////////////////
-
-module Nat = 
-    type Nat = bigint
-        
-    let sqrt (z: bigint) : bigint =
-        if z < 0I then
-            invalidArg "z" "Cannot compute the square root of a negative number"
-        elif z = 0I then
-            0I
-        else
-            let rec newtonRaphson (x: bigint) : bigint =
-                let nextX = (x + z / x) / 2I
-                if nextX >= x then x else newtonRaphson nextX
-
-            newtonRaphson z
-
-module MonoPairing = 
-    open Nat
-    
-    let pair (a: Nat) (b: Nat) = 
-        if a < b then b * b + a else a * a + a + b
-        
-    let unpair (n: Nat) = 
-        let s = sqrt n
-        if n - s * s < s then (n - s * s, s) else (s, n - s * s - s)
-        
-module Mappings = 
-    open Nat
-
-    let nat2pair (z: bigint) : bigint * bigint = MonoPairing.unpair z
-        
-    let nat2orderedpair (z: bigint) : bigint * bigint =
-        let (a, b) = nat2pair z
-        (a, a + b)
-        
-    let pair2ordered (a: bigint, b: bigint) = 
-        (a, a + b + 1I)
-        
-    let nat2pairWithId (skip: bigint) (z: bigint) : bigint * bigint = 
-        if z < skip then (z, z)
-        else 
-            let (a, b) = nat2pair (z - skip)
-            (a + skip, b + skip)
-            
-    let skip (i: bigint) (n: bigint): bigint = n + i
-
-    let nat2orderedPairWithId (z: bigint) : bigint * bigint = 
-        let (a, b) = nat2pair z |> pair2ordered
-        (a + 1I, b + 1I)
-        
-        
-    let nat2set (n: Nat): Set<Nat> =
-        let rec nat2exps n x =
-            if n = 0I then []
-            else
-                let xs = nat2exps (n / 2I) (x + 1I)
-                if n % 2I = 0I then xs else x::xs
-        (if n >= 0I then nat2exps n 0I else []) |> Set.ofList
-        
-    let nat2orderedlist (n: Nat) = 
-        let s = nat2set n |> Set.toSeq
-        [ for (i, a) in Seq.indexed s -> a - (bigint i) ]
-        
-    let rec nat2unorderedlist (n: Nat) =
-        if n = 0I then []
-        else
-            let (b, a) = nat2pair n
-            a :: nat2unorderedlist b
-
-module GodelianTooklit =
-
-    open Nat
-
-    let memoizeRec f =
-        let cache = System.Collections.Concurrent.ConcurrentDictionary()
-        let rec recF x =
-            cache.GetOrAdd(x, lazy f recF x).Value
-        recF    
-
-
-    // A constructor for an infinite domain
-    //type InfCtor<'T> = InfCtor of ctor: (bigint -> 'T)
-    type InfCtor<'T> = (bigint -> 'T)
-    
-    type FinCtor<'T> = FindCtor of size: bigint * ctor: (bigint -> 'T)
-
-    let sqrt (z: bigint) : bigint =
-        if z < 0I then
-            invalidArg "z" "Cannot compute the square root of a negative number"
-        elif z = 0I then
-            0I
-        else
-            let rec newtonRaphson (x: bigint) : bigint =
-                let nextX = (x + z / x) / 2I
-                if nextX >= x then x else newtonRaphson nextX
-
-            newtonRaphson z
-
-    let encodePair (z: bigint) : bigint * bigint = MonoPairing.unpair z
-
-    let (|Pair|) = encodePair
-
-    let decodePair (a: bigint, b: bigint) : bigint = MonoPairing.pair a b
-
-
-    let combineChoices (functionList: ((InfCtor<'a>) -> InfCtor<'a>) list) (n: bigint): 'a =
-        let length = bigint (List.length functionList)
-
-        let rec chooseFunction n =
-            let (d, r) = bigint.DivRem(n, length)
-            let f = functionList.[int (r)]
-            f chooseFunction d
-
-        chooseFunction n
-
-
-    let combineChoicesWithContext (getOptions: 'a -> (('a -> InfCtor<'b>) -> InfCtor<'b>) list) (initialContext: 'a): InfCtor<'b> =
-
-        //  We add a parameter that now includes context
-        let rec chooseFunction context n =
-            let functionList = getOptions (context)
-            let length = bigint (List.length functionList)
-            let (d, r) = bigint.DivRem(n, length)
-            let f = functionList.[int (r)]
-            f chooseFunction d
-
-        chooseFunction initialContext
-
-
-    let tryFiniteFirst (numberOfFiniteOptions: int) (finiteConstuctor: int -> 'b) (infiniteConstructors: ('a -> InfCtor<'b>) list) =
-        let numberOfFiniteOptions = numberOfFiniteOptions - 1
-        let length = bigint (List.length infiniteConstructors)
-
-        if numberOfFiniteOptions >= 0 then
-            [ (fun enc n ->
-                  if n <= (bigint numberOfFiniteOptions) then
-                      finiteConstuctor (int n)
-                  else
-                      let n = n - (bigint (numberOfFiniteOptions + 1))
-                      let (d, r) = bigint.DivRem(n, length)
-                      let f = infiniteConstructors.[int r]
-                      f enc d) ]
-        else
-            infiniteConstructors
-
-
-module MetaFSharp = 
-    
-    open FSharp.Reflection
-    open GodelianTooklit
-    open System
-    
-    
-        
-    /// Given an integer and a count, decode the integer into a list of ‘count’ integers
-    let rec decodeParts (n: bigint) (k: int) : bigint list =
-        if k <= 0 then []
-        elif k = 1 then [n]
-        else
-            let (a, b) = encodePair n
-            a :: decodeParts b (k - 1)
-            
-    //  Convert a bigint to a variable name using letters
-    //  a, b, ..., aa, ab, ..., ba, bb, ...
-    let toVarName (n: bigint): string = 
-            let rec toVarName' n acc =
-                if n < 0I then acc
-                else
-                    let charCode = int (n % 26I) + int 'a'
-                    let newChar = char charCode
-                    toVarName' (n / 26I - 1I) (string newChar + acc)
-            toVarName' n ""
-            
-    /// Recursively build a Gödelian constructor for any supported type.
-    /// The returned function takes a bigint and produces an instance boxed as obj.
-    let createGodelianConstructorForType (recMake: Type -> InfCtor<'obj>) (t: Type) : (InfCtor<'obj>) =
-        if t = typeof<string> then
-            fun n -> box(toVarName(n))
-        else if t = typeof<int> then
-            fun n -> box (int n)
-        elif t = typeof<bool> then
-            // For booleans, we might use even/odd as false/true.
-            fun n -> box ((n % 2I) = 0I)
-        elif t = typeof<bigint> then
-            fun n -> box n
-        elif FSharpType.IsUnion(t) then
-            // For each union case, create a constructor function that uses the Gödelian
-            // encoding to “fill in” its fields.
-            let caseConstructors = 
-                lazy
-                    // For union types, enumerate the union cases.
-                    let cases = FSharpType.GetUnionCases(t)
-                    cases
-                    |> Array.map (fun unionCase ->
-                        let fields = unionCase.GetFields()
-                        let fieldConstructors = fields |> Array.map (fun f -> recMake f.PropertyType)
-                        fun (n: bigint) ->
-                            if fieldConstructors.Length = 0 then
-                                // Nullary case: no fields.
-                                FSharpValue.MakeUnion(unionCase, [||])
-                            elif fieldConstructors.Length = 1 then
-                                // Single field: pass the entire number.
-                                let fieldVal = fieldConstructors.[0] n
-                                FSharpValue.MakeUnion(unionCase, [| fieldVal |])
-                            else
-                                // Multiple fields: split n into as many parts as needed.
-                                let parts = decodeParts n fieldConstructors.Length
-                                let fieldVals =
-                                    fieldConstructors
-                                    |> Array.mapi (fun i cons -> cons parts.[i])
-                                FSharpValue.MakeUnion(unionCase, fieldVals)
-                    )
-            fun (n: bigint) ->
-                let caseConstructors = caseConstructors.Value
-                // Use the input number to choose the union case.
-                let len = bigint (Array.length caseConstructors)
-                let (d, r) = bigint.DivRem(n, len)
-                // d is passed into the chosen case’s constructor for its field(s)
-                caseConstructors.[int r] d
-        elif FSharpType.IsRecord(t) then
-            // For records, build a constructor that decodes each field.
-            
-            let fieldConstructors = 
-                lazy 
-                    let fields = FSharpType.GetRecordFields(t)
-                    fields |> Array.map (fun f -> recMake f.PropertyType)
-            fun (n: bigint) ->
-                let fieldConstructors = fieldConstructors.Value
-                if fieldConstructors.Length = 0 then
-                    FSharpValue.MakeRecord(t, [||])
-                elif fieldConstructors.Length = 1 then
-                    let fieldVal = fieldConstructors.[0] n
-                    FSharpValue.MakeRecord(t, [| fieldVal |])
-                else
-                    let parts = decodeParts n fieldConstructors.Length
-                    let fieldVals =
-                        fieldConstructors
-                        |> Array.mapi (fun i cons -> cons parts.[i])
-                    FSharpValue.MakeRecord(t, fieldVals)
-        else
-            failwithf "Type %A is not supported by the Godelian constructor" t
-
-
-
-    let makeConstructor = memoizeRec createGodelianConstructorForType
-
-    /// The public API: automatically create a Gödelian constructor for type 'T.
-    let createGodelianConstructorFor<'T> () : bigint -> 'T =        
-        let cons = makeConstructor(typeof<'T>)
-        fun n -> cons n |> unbox<'T>        
+     
 
 open GodelianTooklit
 
@@ -330,8 +77,8 @@ module Example1 =
 
     let naiveConstructor: bigint -> Term =
         combineChoices
-            [ fun enc n -> Var(int(n))
-              fun enc (Pair(name, body)) -> Lambda(enc body)
+            [ fun _ n -> Var(int(n))
+              fun enc (Pair(_, body)) -> Lambda(enc body)
               fun enc (Pair(l, r)) -> App(enc l, enc r) ]
               
     //for i in 0I..10I do
@@ -577,11 +324,13 @@ module Example3 =
         interface IDisposable with
             member _.Dispose() = ()
     
-    let printer = Printer.PrinterImpl(ConsoleWriter())  // :> Printer.Printer
+    let testFSharp(n: bigint) = 
+        use writer = new ConsoleWriter()
+        use printer = new Printer.PrinterImpl(writer)  // :> Printer.Printer
 
-    pick 12398723498732423409824232498723498734I |> printCommand printer
-    
-    printer.Flush()
+        pick n |> printCommand printer
+        
+        printer.Flush()
 
 //  Prints the following
 //
