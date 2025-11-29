@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Pairing.fs" />
     <Compile Include="ComputationExpressions.fs" />
+    <Compile Include="AutoConstructor.fs" />
     <Compile Include="Tests.fs" />
   </ItemGroup>
 
