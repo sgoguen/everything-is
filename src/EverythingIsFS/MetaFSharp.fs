@@ -7,6 +7,7 @@ module MetaFSharp =
     open FSharp.Reflection
     open GodelianTooklit
     open System
+    open Functions
         
     /// Given an integer and a count, decode the integer into a list of ‘count’ integers
     let rec decodeParts (n: bigint) (k: int) : bigint list =

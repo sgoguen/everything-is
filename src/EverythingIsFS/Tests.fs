@@ -15,7 +15,7 @@ let ``nat2Set and set2Nat are inverses for small numbers`` () =
 [<Fact>]
 let ``nat2Set converts 42 to {1, 3, 5}`` () =
     let result = nat2Set 42I
-    let expected = Set.ofList [1I; 3I; 5I]
+    let expected = Set.ofList [ 1I; 3I; 5I ]
     Assert.Equal<Set<BigInteger>>(expected, result)
 
 [<Fact>]
@@ -25,7 +25,7 @@ let ``nat2Set converts 0 to empty set`` () =
 
 [<Fact>]
 let ``set2Nat converts {1, 3, 5} to 42`` () =
-    let input = Set.ofList [1I; 3I; 5I]
+    let input = Set.ofList [ 1I; 3I; 5I ]
     let result = set2Nat input
     Assert.Equal(42I, result)
 
@@ -49,15 +49,8 @@ let ``bitPair (0, 0) equals 0`` () =
 
 [<Fact>]
 let ``bitPair encodes and decodes pairs correctly`` () =
-    let testCases = [
-        (0I, 0I)
-        (1I, 0I)
-        (0I, 1I)
-        (1I, 1I)
-        (5I, 7I)
-        (42I, 17I)
-        (100I, 200I)
-    ]
+    let testCases =
+        [ (0I, 0I); (1I, 0I); (0I, 1I); (1I, 1I); (5I, 7I); (42I, 17I); (100I, 200I) ]
 
     for (i, j) in testCases do
         let encoded = bitPair (i, j)
@@ -67,12 +60,7 @@ let ``bitPair encodes and decodes pairs correctly`` () =
 
 [<Fact>]
 let ``bitPair is injective - different pairs produce different results`` () =
-    let pairs = [
-        (0I, 1I)
-        (1I, 0I)
-        (1I, 1I)
-        (2I, 3I)
-    ]
+    let pairs = [ (0I, 1I); (1I, 0I); (1I, 1I); (2I, 3I) ]
 
     let encoded = pairs |> List.map bitPair
     let uniqueEncoded = encoded |> Set.ofList

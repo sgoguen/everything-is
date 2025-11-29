@@ -76,4 +76,3 @@ Quote - Quotations.Expr<'T> -> Quotations.Expr<'T>
     * It translates all instances of a computation into a quotation.
 
 *)
-

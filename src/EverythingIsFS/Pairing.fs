@@ -9,9 +9,15 @@ let nat2Set (n: BigInteger) : Set<BigInteger> =
         invalidArg "n" "n must be nonnegative"
 
     let rec loop acc exponent num =
-        if num = BigInteger.Zero then acc
+        if num = BigInteger.Zero then
+            acc
         else
-            let newAcc = if (num &&& BigInteger.One) = BigInteger.One then Set.add exponent acc else acc
+            let newAcc =
+                if (num &&& BigInteger.One) = BigInteger.One then
+                    Set.add exponent acc
+                else
+                    acc
+
             loop newAcc (exponent + BigInteger.One) (num >>> 1)
 
     loop Set.empty BigInteger.Zero n
@@ -19,7 +25,8 @@ let nat2Set (n: BigInteger) : Set<BigInteger> =
 /// Set2Nat conversion: converts a set of exponents back to a natural number.
 /// For example, {1, 3, 5} becomes 2^1 + 2^3 + 2^5 = 42.
 let set2Nat (s: Set<BigInteger>) : BigInteger =
-    s |> Set.fold (fun acc exp -> acc + (BigInteger.One <<< int exp)) BigInteger.Zero
+    s
+    |> Set.fold (fun acc exp -> acc + (BigInteger.One <<< int exp)) BigInteger.Zero
 
 /// BitPair: encodes a pair (i, j) of natural numbers as a single natural number.
 /// Uses bit-interleaving: evens(i) ++ odds(j)
@@ -37,6 +44,7 @@ let bitUnpair (n: BigInteger) : BigInteger * BigInteger =
     let xsEven = xs |> Set.filter (fun x -> x % 2I = 0I)
     let xsOdd = xs |> Set.filter (fun x -> x % 2I <> 0I)
 
-    let decode s = s |> Set.map (fun x -> x / 2I) |> set2Nat
+    let decode s =
+        s |> Set.map (fun x -> x / 2I) |> set2Nat
 
     (decode xsEven, decode xsOdd)
