@@ -1,6 +1,7 @@
 namespace EverythingIsFS
 
 open System.Collections.Generic
+open System.Text
 open EverythingIsFS.MetaFSharp
 open Xunit
 
@@ -114,6 +115,23 @@ module Example3 =
     //  Now, let's see what we can do to implement it for this...
     let pick = createGodelianConstructorFor<command> ()
 
+    type StringWriter() =
+        let sb = new StringBuilder()
+        member this.GetCode() = sb.ToString()
+        interface Printer.Writer with
+            member _.Write(s: string) = sb.Append(s) |> ignore
+        interface IDisposable with
+            member _.Dispose() = ()
+            
+    let toCode (c: command) =
+        use writer = new StringWriter()
+        use printer = new Printer.PrinterImpl(writer)
+        
+        c |> printCommand printer
+        printer.Flush()
+        writer.GetCode()
+        
+    
     type ConsoleWriter() =
         interface Printer.Writer with
             member _.Write(s: string) = Console.Write(s)
