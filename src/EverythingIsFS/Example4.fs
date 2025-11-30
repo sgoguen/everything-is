@@ -25,3 +25,22 @@ module Example4 =
             if added = false then
                 let foundAt = alreadyCreated[created]
                 Assert.Fail($"Duplicate {i} found at {foundAt} for object {created}")
+
+    // Example with Map
+    type expr =
+        | Var of string
+        | Num of int
+        | Lookup of Map<string, expr>  // Map support!
+        | Add of expr * expr
+
+    let pickExpr = createGodelianConstructorFor<expr> ()
+
+    [<Fact>]
+    let ``First 1000 expressions should be distinct`` () =
+        let alreadyCreated = new Dictionary<expr, bigint>()
+        for i in 0I..1000I do
+            let created = pickExpr i
+            let added = alreadyCreated.TryAdd(created, i)
+            if added = false then
+                let foundAt = alreadyCreated[created]
+                Assert.Fail($"Duplicate {i} found at {foundAt} for object {created}")

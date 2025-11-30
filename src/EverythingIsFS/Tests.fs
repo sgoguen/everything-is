@@ -5,6 +5,7 @@ open System.Numerics
 open Xunit
 open EverythingIsFS.Pairing
 open EverythingIsFS.Nat.Mappings
+open EverythingIsFS.MetaFSharp
 
 [<Fact>]
 let ``nat2Set and set2Nat are inverses for small numbers`` () =
@@ -78,6 +79,31 @@ let ``bitUnpair round-trip for large numbers`` () =
 [<Fact>]
 let ``nat2Set rejects negative numbers`` () =
     Assert.Throws<ArgumentException>(fun () -> nat2Set -1I |> ignore)
+
+[<Fact>]
+let ``encodeParts and decodeParts are inverses`` () =
+    
+    let testLists = [
+        []
+        [1I]
+        [1I; 2I]
+        [5I; 3I; 7I]
+        [0I; 0I; 0I]
+        [42I; 17I; 99I; 1I]
+    ]
+    for lst in testLists do
+        let encoded = encodeParts lst
+        let decoded = decodeParts encoded (List.length lst)
+        Assert.Equal<BigInteger list>(lst, decoded)
+
+[<Fact>]
+let ``decodeParts and encodeParts round trip for various counts`` () =
+    for i in 0..20 do
+        let n = BigInteger(i)
+        for count in 1..5 do
+            let parts = decodeParts n count
+            let encoded = encodeParts parts
+            Assert.Equal(n, encoded)
 
 // [<Fact>]
 // let ``nat2unorderedlist and unorderedlist2nat are inverses`` () =

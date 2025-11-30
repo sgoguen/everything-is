@@ -10,14 +10,21 @@ module MetaFSharp =
     open Functions
     open Nat.Mappings
         
-    /// Given an integer and a count, decode the integer into a list of ‘count’ integers
+    /// Given an integer and a count, decode the integer into a list of 'count' integers
     let rec decodeParts (n: bigint) (k: int) : bigint list =
         if k <= 0 then []
         elif k = 1 then [n]
         else
             let a, b = encodePair n
             a :: decodeParts b (k - 1)
-            
+
+    /// Encode a list of integers into a single integer (inverse of decodeParts)
+    let rec encodeParts (parts: bigint list) : bigint =
+        match parts with
+        | [] -> 0I
+        | [n] -> n
+        | head :: rest -> decodePair(head, encodeParts rest)
+
     //  Convert a bigint to a variable name using letters
     //  a, b, ..., aa, ab, ..., ba, bb, ...
     let toVarName (n: bigint): string = 
@@ -73,6 +80,67 @@ module MetaFSharp =
                 let listModule = typedefof<list<_>>.Assembly.GetType("Microsoft.FSharp.Collections.ListModule")
                 let ofArrayMethod = listModule.GetMethod("OfArray").MakeGenericMethod([| elementType |])
                 ofArrayMethod.Invoke(null, [| typedArray |])
+        elif t.IsGenericType && t.GetGenericTypeDefinition() = typedefof<Map<_,_>> then
+            // For Map<K,V>:
+            // 1. Split n into (domainNat, valuesNat) via pairing
+            // 2. Decode domain as Set<bigint> (key indices)
+            // 3. Decode values as List<bigint> using decodeParts
+            // 4. Zip keys and values together into Map
+            let typeArgs = t.GetGenericArguments()
+            let keyType = typeArgs[0]
+            let valueType = typeArgs[1]
+            let keyConstructor = lazy (recMake keyType)
+            let valueConstructor = lazy (recMake valueType)
+            fun (n: bigint) ->
+                // Special case: n=0 maps to empty map
+                if n = 0I then
+                    let mapModule = typedefof<Map<_,_>>.Assembly.GetType("Microsoft.FSharp.Collections.MapModule")
+                    let ofListMethod = mapModule.GetMethod("OfList").MakeGenericMethod([| keyType; valueType |])
+                    let emptyList =
+                        let tupleType = typedefof<_ * _>.MakeGenericType([| keyType; valueType |])
+                        let listType = typedefof<list<_>>.MakeGenericType([| tupleType |])
+                        FSharpValue.MakeUnion(FSharpType.GetUnionCases(listType)[0], [||]) // Empty list
+                    ofListMethod.Invoke(null, [| emptyList |])
+                else
+                    // For n > 0: decode (n-1) to ensure domainNat > 0 for non-empty maps
+                    let domainNat, valuesNat = encodePair (n - 1I)
+                    let domainSet = Pairing.nat2Set (domainNat + 1I) // Ensure at least one key
+                    let sortedDomainList = domainSet |> Set.toList |> List.sort
+                    let size = List.length sortedDomainList
+                    let valueIndices = decodeParts valuesNat size
+
+                    // Create arrays for keys and values
+                    let keysArray = System.Array.CreateInstance(keyType, size)
+                    let valuesArray = System.Array.CreateInstance(valueType, size)
+
+                    sortedDomainList
+                    |> List.iteri (fun i keyIdx ->
+                        let key = keyConstructor.Value keyIdx
+                        keysArray.SetValue(key, i))
+
+                    valueIndices
+                    |> List.iteri (fun i valueIdx ->
+                        let value = valueConstructor.Value valueIdx
+                        valuesArray.SetValue(value, i))
+
+                    // Create typed array of tuples
+                    let tupleType = typedefof<_ * _>.MakeGenericType([| keyType; valueType |])
+                    let tuplesArray = System.Array.CreateInstance(tupleType, size)
+
+                    for i in 0 .. size - 1 do
+                        let key = keysArray.GetValue(i)
+                        let value = valuesArray.GetValue(i)
+                        let tuple = FSharpValue.MakeTuple([| key; value |], tupleType)
+                        tuplesArray.SetValue(tuple, i)
+
+                    // Convert array to list, then to Map
+                    let listModule = typedefof<list<_>>.Assembly.GetType("Microsoft.FSharp.Collections.ListModule")
+                    let ofArrayMethod = listModule.GetMethod("OfArray").MakeGenericMethod([| tupleType |])
+                    let pairsList = ofArrayMethod.Invoke(null, [| tuplesArray |])
+
+                    let mapModule = typedefof<Map<_,_>>.Assembly.GetType("Microsoft.FSharp.Collections.MapModule")
+                    let ofListMethod = mapModule.GetMethod("OfList").MakeGenericMethod([| keyType; valueType |])
+                    ofListMethod.Invoke(null, [| pairsList |])
         elif FSharpType.IsUnion(t) then
             // For union types, we need to handle nullary cases (0 fields) specially
             // to avoid duplicates. We reserve the first K natural numbers for K nullary cases,
