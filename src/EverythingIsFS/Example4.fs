@@ -44,3 +44,29 @@ module Example4 =
             if added = false then
                 let foundAt = alreadyCreated[created]
                 Assert.Fail($"Duplicate {i} found at {foundAt} for object {created}")
+                
+    type FsPrimitive = 
+        | Int
+        | Bool
+        | Char
+        | String
+        | Unit
+        | Float
+        | BigInt
+
+    type FsType =
+            | Primitive of FsPrimitive
+            | Tuple of FsType list
+            | Record of Map<string, FsType>
+            
+    let pickType = createGodelianConstructorFor<FsType> ()
+    
+    [<Fact(Skip = "Taking too long")>]
+    let ``First 1000 types should be distinct`` () =
+        let alreadyCreated = new Dictionary<FsType, bigint>()
+        for i in 0I..1000I do
+            let created = pickType i
+            let added = alreadyCreated.TryAdd(created, i)
+            if added = false then
+                let foundAt = alreadyCreated[created]
+                Assert.Fail($"Duplicate {i} found at {foundAt} for object {created}")    
