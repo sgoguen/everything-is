@@ -4,6 +4,7 @@ open System
 open System.Numerics
 open Xunit
 open EverythingIsFS.Pairing
+open EverythingIsFS.Nat.Mappings
 
 [<Fact>]
 let ``nat2Set and set2Nat are inverses for small numbers`` () =
@@ -77,3 +78,34 @@ let ``bitUnpair round-trip for large numbers`` () =
 [<Fact>]
 let ``nat2Set rejects negative numbers`` () =
     Assert.Throws<ArgumentException>(fun () -> nat2Set -1I |> ignore)
+
+// [<Fact>]
+// let ``nat2unorderedlist and unorderedlist2nat are inverses`` () =
+//     for i in 0..99 do
+//         let n = BigInteger(i)
+//         let result = n |> nat2unorderedlist |> unorderedlist2nat
+//         Assert.Equal(n, result)
+
+// [<Fact>]
+// let ``unorderedlist2nat converts empty list to 0`` () =
+//     let result = unorderedlist2nat []
+//     Assert.Equal(0I, result)
+
+// [<Fact>]
+// let ``nat2unorderedlist converts 0 to empty list`` () =
+//     let result = nat2unorderedlist 0I
+//     Assert.Equal<BigInteger list>([], result)
+
+// [<Fact>]
+// let ``unorderedlist2nat and nat2unorderedlist round trip for various lists`` () =
+//     let testLists = [
+//         []
+//         [1I]
+//         [1I; 2I]
+//         [5I; 3I; 7I]
+//         [0I; 0I; 0I]
+//     ]
+//     for lst in testLists do
+//         let encoded = unorderedlist2nat lst
+//         let decoded = nat2unorderedlist encoded
+//         Assert.Equal<BigInteger list>(lst, decoded)

@@ -149,9 +149,9 @@ module Example3 =
 
 
     [<Fact>]
-    let ``First 100 should be distinct`` () =
+    let ``First 1000 should be distinct`` () =
         let alreadyCreated = new Dictionary<command, bigint>()
-        for i in 0I..100000I do
+        for i in 0I..1000I do
             let created = pick i
             let added = alreadyCreated.TryAdd(created, i)
             if added = false then

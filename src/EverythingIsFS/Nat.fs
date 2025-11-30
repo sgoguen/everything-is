@@ -70,3 +70,10 @@ module Mappings =
         else
             let (b, a) = nat2pair n
             a :: nat2unorderedlist b
+
+    let rec unorderedlist2nat (lst: Nat list) : Nat =
+        match lst with
+        | [] -> 0I
+        | head :: rest ->
+            let restEncoded = unorderedlist2nat rest
+            MonoPairing.pair restEncoded head

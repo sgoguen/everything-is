@@ -8,6 +8,7 @@ module MetaFSharp =
     open GodelianTooklit
     open System
     open Functions
+    open Nat.Mappings
         
     /// Given an integer and a count, decode the integer into a list of ‘count’ integers
     let rec decodeParts (n: bigint) (k: int) : bigint list =
@@ -55,6 +56,22 @@ module MetaFSharp =
                 // Use reflection to call Set.ofArray
                 let setType = typedefof<Set<_>>.Assembly.GetType("Microsoft.FSharp.Collections.SetModule")
                 let ofArrayMethod = setType.GetMethod("OfArray").MakeGenericMethod([| elementType |])
+                ofArrayMethod.Invoke(null, [| typedArray |])
+        elif t.IsGenericType && t.GetGenericTypeDefinition() = typedefof<list<_>> then
+            // For list<T>, use nat2unorderedlist to get list<bigint>, then map each element through the constructor for T
+            let elementType = t.GetGenericArguments()[0]
+            let elementConstructor = lazy (recMake elementType)
+            fun (n: bigint) ->
+                let indexList = nat2unorderedlist n
+                // Create a typed array of elements
+                let typedArray = System.Array.CreateInstance(elementType, indexList.Length)
+                indexList
+                |> List.iteri (fun i idx ->
+                    let element = elementConstructor.Value idx
+                    typedArray.SetValue(element, i))
+                // Use reflection to call List.ofArray
+                let listModule = typedefof<list<_>>.Assembly.GetType("Microsoft.FSharp.Collections.ListModule")
+                let ofArrayMethod = listModule.GetMethod("OfArray").MakeGenericMethod([| elementType |])
                 ofArrayMethod.Invoke(null, [| typedArray |])
         elif FSharpType.IsUnion(t) then
             // For union types, we need to handle nullary cases (0 fields) specially
