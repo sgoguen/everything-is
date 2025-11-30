@@ -41,12 +41,26 @@ module MetaFSharp =
         elif t = typeof<bigint> then
             fun n -> box n
         elif FSharpType.IsUnion(t) then
-            // For each union case, create a constructor function that uses the Gödelian
-            // encoding to “fill in” its fields.
-            let caseConstructors = 
+            // For union types, we need to handle nullary cases (0 fields) specially
+            // to avoid duplicates. We reserve the first K natural numbers for K nullary cases,
+            // then use the pairing function for non-nullary cases.
+            let cases = FSharpType.GetUnionCases(t)
+
+            // Identify nullary and non-nullary cases
+            let nullaryIndices =
+                cases
+                |> Array.mapi (fun i c -> (i, c.GetFields().Length = 0))
+                |> Array.filter snd
+                |> Array.map fst
+
+            let nonNullaryIndices =
+                cases
+                |> Array.mapi (fun i c -> (i, c.GetFields().Length > 0))
+                |> Array.filter snd
+                |> Array.map fst
+
+            let caseConstructors =
                 lazy
-                    // For union types, enumerate the union cases.
-                    let cases = FSharpType.GetUnionCases(t)
                     cases
                     |> Array.map (fun unionCase ->
                         let fields = unionCase.GetFields()
@@ -67,13 +81,34 @@ module MetaFSharp =
                                     |> Array.mapi (fun i cons -> cons parts[i])
                                 FSharpValue.MakeUnion(unionCase, fieldVals)
                     )
+
             fun (n: bigint) ->
                 let caseConstructors = caseConstructors.Value
-                // Use the input number to choose the union case.
-                let len = bigint (Array.length caseConstructors)
-                let d, r = bigint.DivRem(n, len)
-                // d is passed into the chosen case’s constructor for its field(s)
-                caseConstructors[int r] d
+                let len = Array.length caseConstructors
+                if len = 1 then
+                    // Only one case, pass entire number to it
+                    caseConstructors[0] n
+                elif nullaryIndices.Length = 0 then
+                    // No nullary cases, use DivRem (correct enumeration)
+                    let d, r = bigint.DivRem(n, bigint len)
+                    caseConstructors[int r] d
+                elif nonNullaryIndices.Length = 0 then
+                    // All cases are nullary, just cycle through them
+                    let caseIndex = int (n % (bigint len))
+                    caseConstructors[caseIndex] 0I
+                else
+                    // Mixed nullary and non-nullary cases
+                    // Reserve first K numbers for K nullary cases
+                    let nullaryCount = bigint nullaryIndices.Length
+                    if n < nullaryCount then
+                        // Use one of the nullary cases
+                        caseConstructors[nullaryIndices[int n]] 0I
+                    else
+                        // Use DivRem for non-nullary cases
+                        let n' = n - nullaryCount
+                        let nonNullaryCount = bigint nonNullaryIndices.Length
+                        let d, r = bigint.DivRem(n', nonNullaryCount)
+                        caseConstructors[nonNullaryIndices[int r]] d
         elif FSharpType.IsRecord(t) then
             // For records, build a constructor that decodes each field.
             

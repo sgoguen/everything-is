@@ -133,10 +133,9 @@ module Example3 =
     [<Fact>]
     let ``First 100 should be distinct`` () =
         let alreadyCreated = new Dictionary<command, bigint>()
-        for i in 0I..1000I do
+        for i in 0I..100000I do
             let created = pick i
             let added = alreadyCreated.TryAdd(created, i)
             if added = false then
                 let foundAt = alreadyCreated[created]
                 Assert.Fail($"Duplicate {i} found at {foundAt} for object {created}")
-                //  Duplicate 226 found at 2 for object While (True, Assign ("a", Variable 0))
