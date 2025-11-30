@@ -40,6 +40,22 @@ module MetaFSharp =
             fun n -> box ((n % 2I) = 0I)
         elif t = typeof<bigint> then
             fun n -> box n
+        elif t.IsGenericType && t.GetGenericTypeDefinition() = typedefof<Set<_>> then
+            // For Set<T>, use nat2set to get Set<bigint>, then map each element through the constructor for T
+            let elementType = t.GetGenericArguments()[0]
+            let elementConstructor = lazy (recMake elementType)
+            fun (n: bigint) ->
+                let indexSet = Pairing.nat2Set n
+                // Create a typed array of elements
+                let typedArray = System.Array.CreateInstance(elementType, indexSet.Count)
+                indexSet
+                |> Seq.iteri (fun i idx ->
+                    let element = elementConstructor.Value idx
+                    typedArray.SetValue(element, i))
+                // Use reflection to call Set.ofArray
+                let setType = typedefof<Set<_>>.Assembly.GetType("Microsoft.FSharp.Collections.SetModule")
+                let ofArrayMethod = setType.GetMethod("OfArray").MakeGenericMethod([| elementType |])
+                ofArrayMethod.Invoke(null, [| typedArray |])
         elif FSharpType.IsUnion(t) then
             // For union types, we need to handle nullary cases (0 fields) specially
             // to avoid duplicates. We reserve the first K natural numbers for K nullary cases,

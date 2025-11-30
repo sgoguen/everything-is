@@ -57,6 +57,9 @@ module Mappings =
 
         (if n >= 0I then nat2exps n 0I else []) |> Set.ofList
 
+    let set2nat (s: Set<Nat>) : Nat =
+        s |> Set.fold (fun acc exp -> acc + (1I <<< int exp)) 0I
+
     let nat2orderedlist (n: Nat) =
         let s = nat2set n |> Set.toSeq
         [ for (i, a) in Seq.indexed s -> a - (bigint i) ]
