@@ -66,7 +66,7 @@ let private positionHeader () =
             Html.span [ prop.className "bit-row-label"; prop.text "position" ]
             for p in positions do
                 Html.span [ prop.className "bit-cell header"; prop.text (string p) ]
-            Html.span [ prop.className "bit-row-set" ]
+            Html.span [ prop.className "bit-row-set header"; prop.text "as a set" ]
         ]
     ]
 
@@ -100,7 +100,7 @@ let BitsAsSet () =
                     Html.strong (formatSet set)
                 ]
                 Html.div [ prop.className "widget-muted"; prop.text ("Back again: " + sum) ]
-                Html.div [ prop.className "widget-muted"; prop.text "Type a number, or click a bit to flip it." ]
+                Html.div [ prop.className "widget-muted"; prop.text "Type a number from 0 to 255, or click a bit to flip it." ]
             ]
         ]
     ]
@@ -161,6 +161,7 @@ let UnionOfNumbers () =
                     Html.text "."
                 ]
                 Html.div [ prop.className "widget-muted"; prop.text (sprintf "For comparison, %d + %d = %d." a b (a + b)) ]
+                Html.div [ prop.className "widget-muted"; prop.text "Each row is one number in binary (0 to 255). The bottom row is the answer." ]
             ]
         ]
     ]

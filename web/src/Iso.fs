@@ -375,64 +375,64 @@ type WorldMeta =
 
 let allWorlds: WorldMeta list =
     [ { Id = WNat
-        Name = "Natural Number"
+        Name = "number"
         ShortName = "Nat"
         FSharpType = "bigint"
         EncoderExpr = "nat"
         AccentColor = "#c2410c"
         Description = "Arbitrary-precision non-negative integer; binary bits encode set membership." }
       { Id = WSet
-        Name = "Finite Set of Naturals"
+        Name = "set of positions"
         ShortName = "Set<Nat>"
         FSharpType = "Set<Nat>"
         EncoderExpr = "setE"
         AccentColor = "#0f766e"
         Description = "Set of exponents of 2 whose sum equals the natural number." }
       { Id = WList
-        Name = "Sequence (Root Hub)"
+        Name = "list of skip counts"
         ShortName = "Nat list"
         FSharpType = "Nat list"
         EncoderExpr = "funE"
         AccentColor = "#1d4ed8"
         Description = "Gap-encoded finite sequence—the central hub (Root) connecting every encoder." }
       { Id = WPair
-        Name = "Natural Pair"
+        Name = "pair"
         ShortName = "Nat * Nat"
         FSharpType = "Nat * Nat"
         EncoderExpr = "pairE"
         AccentColor = "#b45309"
         Description = "Even/odd bit-interleaving bijection (Morton / Z-order pairing)." }
       { Id = WHFSet
-        Name = "Hereditarily Finite Set"
+        Name = "set of sets"
         ShortName = "HFSet"
         FSharpType = "HFSet.T"
         EncoderExpr = "HFSet.hfs"
         AccentColor = "#7c2d12"
         Description = "Pure sets built recursively via Ackermann's bijection (hylo nat_set)." }
       { Id = WHFFun
-        Name = "Ordered Rose Tree"
+        Name = "list of lists"
         ShortName = "HFFun"
         FSharpType = "HFFun.T"
         EncoderExpr = "HFFun.hff"
         AccentColor = "#15803d"
         Description = "Hereditarily finite functions / ordered trees via recursive gap lists (hylo nat)." }
       { Id = WDigraph
-        Name = "Directed Graph"
+        Name = "graph"
         ShortName = "Digraph"
         FSharpType = "Set<Nat * Nat>"
         EncoderExpr = "Digraph.digraph"
         AccentColor = "#4338ca"
         Description = "Each element of Set<Nat> unpairs into a directed edge (u → v)." }
       { Id = WDAG
-        Name = "Directed Acyclic Graph"
+        Name = "loop-free graph"
         ShortName = "DAG"
         FSharpType = "Set<Nat * Nat>"
         EncoderExpr = "DAG.dag"
         AccentColor = "#0369a1"
         Description = "Shifts every edge (x, y) to (x, y + x + 1) so every arrow strictly increases index." }
       { Id = WHypergraph
-        Name = "Hypergraph"
-        ShortName = "Hypergraph"
+        Name = "group of nodes"
+        ShortName = "group of nodes"
         FSharpType = "Set<Set<Nat>>"
         EncoderExpr = "Hypergraph.hypergraph"
         AccentColor = "#9d174d"
@@ -502,77 +502,77 @@ type BorrowOpMeta =
 
 let allBorrowOps: BorrowOpMeta list =
     [ { Id = OpSucc
-        Name = "Successor (+1)"
+        Name = "Add 1"
         DonorWorld = WNat
         IsBinary = false
-        Symbol = "succ"
+        Symbol = "add 1 to"
         FSharpOp = "(fun x -> x + 1I)"
-        AlgebraicNote = "Injective step through every structure in the universe"
-        Explanation = "Increments the underlying natural number by 1, stepping to the very next tree, set, digraph, or DAG." }
+        AlgebraicNote = "Every value has exactly one next value, so you can walk through all of them, one at a time."
+        Explanation = "Adds 1 to the number behind the value, which steps to the next tree, set, or graph." }
       { Id = OpPred
-        Name = "Predecessor (trunc)"
+        Name = "Subtract 1 (stops at 0)"
         DonorWorld = WNat
         IsBinary = false
-        Symbol = "pred"
+        Symbol = "subtract 1 from"
         FSharpOp = "(fun x -> if x > 0I then x - 1I else 0I)"
-        AlgebraicNote = "Left-inverse of succ on nonzero values; clamped at 0 for totality"
-        Explanation = "Decrements the underlying natural number by 1 (clamped at 0 so the operation remains total)." }
+        AlgebraicNote = "Undoes Add 1. At 0 it stays at 0, since there is nothing before it."
+        Explanation = "Subtracts 1 from the number behind the value, stepping back to the previous one." }
       { Id = OpSetUnion
-        Name = "Set Union (∪)"
+        Name = "Union (∪)"
         DonorWorld = WSet
         IsBinary = true
         Symbol = "∪"
         FSharpOp = "Set.union"
-        AlgebraicNote = "Commutative, associative, idempotent monoid with identity ∅ (0)"
-        Explanation = "On Nat this is bitwise OR; on HFSet it is genuine set-theoretic union; on Digraph/DAG/Hypergraph it merges edge sets!" }
+        AlgebraicNote = "Order doesn't matter (x ∪ y = y ∪ x), and x ∪ x = x. Both come along when you borrow it."
+        Explanation = "On numbers this is bitwise OR. On graphs it merges the arrows of both graphs." }
       { Id = OpSetIntersect
-        Name = "Set Intersection (∩)"
+        Name = "Intersection (∩)"
         DonorWorld = WSet
         IsBinary = true
         Symbol = "∩"
         FSharpOp = "Set.intersect"
-        AlgebraicNote = "Commutative, associative, idempotent semilattice"
-        Explanation = "On Nat this is bitwise AND; on HFSet it keeps common members; on Digraph/DAG it takes common edges!" }
+        AlgebraicNote = "Order doesn't matter, and x ∩ x = x. Both come along when you borrow it."
+        Explanation = "On numbers this is bitwise AND. On graphs it keeps only the arrows both graphs have." }
       { Id = OpSetSymDiff
-        Name = "Symmetric Diff (△)"
+        Name = "In one but not both (△)"
         DonorWorld = WSet
         IsBinary = true
         Symbol = "△"
         FSharpOp = "symDiff"
-        AlgebraicNote = "Abelian group of exponent 2 (self-inverse: x △ x = 0)"
-        Explanation = "On Nat this is bitwise XOR; on Digraph/DAG it toggles edges present in exactly one graph!" }
+        AlgebraicNote = "Doing it twice with the same y undoes it: (x △ y) △ y = x."
+        Explanation = "On numbers this is bitwise XOR. On graphs it keeps the arrows that are in exactly one of the two." }
       { Id = OpListAppend
-        Name = "List Append (@)"
+        Name = "Append (@)"
         DonorWorld = WList
         IsBinary = true
         Symbol = "@"
         FSharpOp = "(@)"
-        AlgebraicNote = "Associative, non-commutative monoid with identity [] (0)"
-        Explanation = "Concatenates gap-encoded Root lists! Borrowed onto Nat, it creates a surprising associative, non-commutative binary operator on integers." }
+        AlgebraicNote = "Grouping doesn't matter: (x @ y) @ z = x @ (y @ z). Order does matter. The empty list, which is 0, changes nothing."
+        Explanation = "Joins two skip-count lists end to end. On numbers it gives a brand-new way to combine two numbers, and it is not addition." }
       { Id = OpAdd
-        Name = "Addition (+)"
+        Name = "Add (+)"
         DonorWorld = WNat
         IsBinary = true
         Symbol = "+"
         FSharpOp = "(+)"
-        AlgebraicNote = "Commutative, associative monoid with identity 0"
-        Explanation = "Lets you add two trees, two hereditarily finite sets, or two graphs together with full Peano arithmetic laws." }
+        AlgebraicNote = "Order doesn't matter, grouping doesn't matter, and adding 0 changes nothing."
+        Explanation = "Adds two trees or two graphs by adding the numbers behind them." }
       { Id = OpListRev
-        Name = "List Reverse"
+        Name = "Reverse"
         DonorWorld = WList
         IsBinary = false
-        Symbol = "rev"
+        Symbol = "reverse"
         FSharpOp = "List.rev"
-        AlgebraicNote = "Involution (rev (rev x) = x) on every structure!"
-        Explanation = "Reverses the gap-encoded sequence in Root—creating an order-2 self-inverse symmetry on numbers, sets, trees, and graphs." }
+        AlgebraicNote = "Reversing twice gets you back where you started."
+        Explanation = "Reverses the list of skip counts, then converts back." }
       { Id = OpPairSwap
-        Name = "Swap Pair"
+        Name = "Swap the pair"
         DonorWorld = WPair
         IsBinary = false
         Symbol = "swap"
         FSharpOp = "(fun (a, b) -> (b, a))"
-        AlgebraicNote = "Involution (swap (swap x) = x) exchanging even & odd bits"
-        Explanation = "Swaps the even-indexed and odd-indexed bits of a number (2k ↔ 2k+1 in Set<Nat>), giving an order-2 symmetry across every world!" } ]
+        AlgebraicNote = "Swapping twice gets you back where you started."
+        Explanation = "Turns (a, b) into (b, a). On numbers, that swaps the bits at even and odd positions." } ]
 
 let borrowOpMeta (id: BorrowOpId) : BorrowOpMeta =
     allBorrowOps |> List.find (fun op -> op.Id = id)
@@ -661,9 +661,9 @@ let traceHfsUnfold (n: Nat) : HyloStep list =
     [ for d in 0 .. maxD + 1 ->
         { Depth = d
           Label =
-            if d = 0 then "Start: Nat"
-            elif d = maxD + 1 then "Fixed point: HFSet.T"
-            else sprintf "Unfold step %d (nat_set)" d
+            if d = 0 then "Start"
+            elif d = maxD + 1 then "Done: nothing left to unfold"
+            else sprintf "Step %d" d
           Expression = expandHfsAtDepth d n } ]
     |> List.distinctBy (fun s -> s.Expression)
 
@@ -687,9 +687,9 @@ let traceHffUnfold (n: Nat) : HyloStep list =
     [ for d in 0 .. maxD + 1 ->
         { Depth = d
           Label =
-            if d = 0 then "Start: Nat"
-            elif d = maxD + 1 then "Fixed point: HFFun.T"
-            else sprintf "Unfold step %d (nat)" d
+            if d = 0 then "Start"
+            elif d = maxD + 1 then "Done: nothing left to unfold"
+            else sprintf "Step %d" d
           Expression = expandHffAtDepth d n } ]
     |> List.distinctBy (fun s -> s.Expression)
 
@@ -721,22 +721,22 @@ let runLawSuite (limit: int) : LawCheckResult list =
                     ok <- false
                     failMsg <- sprintf "Counterexample at n=%s (got %s)" (string n) (string n2)
         { Name = name
-          Category = "Bijection Round-Trip"
+          Category = "Round trip"
           Passed = ok
           TestedCount = maxN + 1
           Detail =
-            if ok then sprintf "from (to n) = n and to (from a) = a for all n ∈ [0..%d]" maxN
+            if ok then sprintf "Both round trips came back unchanged for every number from 0 to %d" maxN
             else failMsg }
 
     let roundTrips =
-        [ checkRoundTrip "Nat ↔ Set<Nat> (nat_set)" Encoders.setE
-          checkRoundTrip "Nat ↔ Nat list (Root / gap encoding)" Encoders.funE
-          checkRoundTrip "Nat ↔ Nat * Nat (bitPair / bitUnpair)" Pairing.pairE
-          checkRoundTrip "Nat ↔ HFSet (Ackermann hylo)" HFSet.hfs
-          checkRoundTrip "Nat ↔ HFFun (Rose tree hylo)" HFFun.hff
-          checkRoundTrip "Nat ↔ Digraph" Digraph.digraph
-          checkRoundTrip "Nat ↔ DAG (strictly acyclic)" DAG.dag
-          checkRoundTrip "Nat ↔ Hypergraph" Hypergraph.hypergraph ]
+        [ checkRoundTrip "Number ↔ set of positions" Encoders.setE
+          checkRoundTrip "Number ↔ list of skip counts" Encoders.funE
+          checkRoundTrip "Number ↔ pair" Pairing.pairE
+          checkRoundTrip "Number ↔ set of sets" HFSet.hfs
+          checkRoundTrip "Number ↔ list of lists" HFFun.hff
+          checkRoundTrip "Number ↔ graph" Digraph.digraph
+          checkRoundTrip "Number ↔ loop-free graph" DAG.dag
+          checkRoundTrip "Number ↔ groups of nodes" Hypergraph.hypergraph ]
 
     // Check DAG acyclicity property: every edge (u, v) satisfies u < v
     let dagAcyclic =
@@ -746,11 +746,11 @@ let runLawSuite (limit: int) : LawCheckResult list =
             for (u, v) in DAG.fromNat n do
                 edgesChecked <- edgesChecked + 1
                 if not (u < v) then ok <- false
-        { Name = "DAG strict ordering (u < v)"
-          Category = "Structural Invariant"
+        { Name = "Loop-free graphs: every arrow points to a bigger node"
+          Category = "Shape rule"
           Passed = ok
           TestedCount = edgesChecked
-          Detail = sprintf "All %d edges across n ∈ [0..%d] satisfy u < v (guaranteed acyclic)" edgesChecked maxN }
+          Detail = sprintf "All %d arrows in the graphs for 0 to %d go from a smaller node to a bigger one, so none can loop back" edgesChecked maxN }
 
     // Check borrowed associativity: List.(@) borrowed onto Nat
     let appendNat = (Encoders.withE Encoders.funE Encoders.nat).Borrow2 (@)
@@ -764,11 +764,11 @@ let runLawSuite (limit: int) : LawCheckResult list =
                 if appendNat (appendNat a b) c <> appendNat a (appendNat b c) then
                     assocOk <- false
     let appendAssocCheck =
-        { Name = "Borrowed List.(@) on Nat is associative"
-          Category = "Transferred Law"
+        { Name = "Append borrowed by numbers: grouping doesn't matter"
+          Category = "Carried over"
           Passed = assocOk
           TestedCount = assocCount
-          Detail = sprintf "Checked (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c) on %d triples (identity = 0)" assocCount }
+          Detail = sprintf "(a @ b) @ c = a @ (b @ c) for all %d triples of numbers from 0 to 7" assocCount }
 
     // Check borrowed commutativity & idempotence: Set.union borrowed onto HFFun
     let unionHff = (Encoders.withE Encoders.setE HFFun.hff).Borrow2 Set.union
@@ -782,11 +782,11 @@ let runLawSuite (limit: int) : LawCheckResult list =
             commCount <- commCount + 1
             if unionHff ta tb <> unionHff tb ta then commOk <- false
     let unionHffCheck =
-        { Name = "Borrowed Set.union on HFFun is commutative & idempotent"
-          Category = "Transferred Law"
+        { Name = "Union borrowed by lists of lists: order doesn't matter, and t ∪ t = t"
+          Category = "Carried over"
           Passed = commOk
           TestedCount = commCount
-          Detail = sprintf "Checked t₁ ∪ t₂ = t₂ ∪ t₁ and t ∪ t = t on %d tree pairs" commCount }
+          Detail = sprintf "Checked on %d pairs of trees" commCount }
 
     // Check borrowed involution: Pair.swap on Digraph is self-inverse (swap (swap g) = g)
     let swapDigraph = (Encoders.withE Pairing.pairE Digraph.digraph).Borrow (fun (a, b) -> (b, a))
@@ -795,10 +795,10 @@ let runLawSuite (limit: int) : LawCheckResult list =
         let g = Digraph.fromNat n
         if swapDigraph (swapDigraph g) <> g then swapOk <- false
     let swapDigraphCheck =
-        { Name = "Borrowed Pair.swap on Digraph is an involution"
-          Category = "Transferred Law"
+        { Name = "Swap borrowed by graphs: swapping twice gets you back"
+          Category = "Carried over"
           Passed = swapOk
           TestedCount = maxN + 1
-          Detail = sprintf "swap(swap(g)) = g for all n ∈ [0..%d] (order-2 symmetry transferred from Nat * Nat)" maxN }
+          Detail = sprintf "swap (swap g) = g for the graphs of every number from 0 to %d" maxN }
 
     roundTrips @ [ dagAcyclic; appendAssocCheck; unionHffCheck; swapDigraphCheck ]

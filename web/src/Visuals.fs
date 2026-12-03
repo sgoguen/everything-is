@@ -239,7 +239,7 @@ let renderDigraphSvg (n: Nat) (compact: bool) : ReactElement =
                     svg.fontSize 12
                     svg.fill "#a8a29e"
                     svgFontMono
-                    svg.text "∅  (no edges)"
+                    svg.text "∅  (no arrows)"
                 ]
             ]
         ]
@@ -388,7 +388,7 @@ let renderDagSvg (n: Nat) (compact: bool) : ReactElement =
                     svg.fontSize 12
                     svg.fill "#a8a29e"
                     svgFontMono
-                    svg.text "∅  (empty DAG)"
+                    svg.text "∅  (no arrows)"
                 ]
             ]
         ]
@@ -522,7 +522,7 @@ let renderHypergraphSvg (n: Nat) (compact: bool) : ReactElement =
                     svg.fontSize 12
                     svg.fill "#a8a29e"
                     svgFontMono
-                    svg.text "∅  (no hyperedges)"
+                    svg.text "∅  (no groups)"
                 ]
             ]
         ]
@@ -676,7 +676,7 @@ let renderWorldPreview (world: WorldId) (n: Nat) : ReactElement =
             prop.className "preview-text-box"
             prop.children [
                 Html.div [ prop.className "preview-mono"; prop.text (formatNatSet (NatToSet.natToSet n)) ]
-                Html.div [ prop.className "preview-sub"; prop.text "Set<Nat> of bit positions" ]
+                Html.div [ prop.className "preview-sub"; prop.text "positions of the 1 bits" ]
             ]
         ]
     | WList ->
@@ -684,7 +684,7 @@ let renderWorldPreview (world: WorldId) (n: Nat) : ReactElement =
             prop.className "preview-text-box"
             prop.children [
                 Html.div [ prop.className "preview-mono"; prop.text (formatNatList (Encoders.nat.To n)) ]
-                Html.div [ prop.className "preview-sub"; prop.text "Root = Nat list (gap encoding)" ]
+                Html.div [ prop.className "preview-sub"; prop.text "skip counts" ]
             ]
         ]
     | WPair ->
@@ -693,7 +693,7 @@ let renderWorldPreview (world: WorldId) (n: Nat) : ReactElement =
             prop.className "preview-text-box"
             prop.children [
                 Html.div [ prop.className "preview-mono"; prop.text (sprintf "(%s, %s)" (string a) (string b)) ]
-                Html.div [ prop.className "preview-sub"; prop.text "Even/odd bit-interleaved pair" ]
+                Html.div [ prop.className "preview-sub"; prop.text "even bits, odd bits" ]
             ]
         ]
 

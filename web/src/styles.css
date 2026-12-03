@@ -1087,3 +1087,16 @@ a:hover {
 .bit-cell.on.accent { background: var(--accent); }
 .bit-cell.on.cobalt { background: var(--cobalt); }
 .bit-cell.on.teal { background: var(--teal); }
+.bit-row-set.header { font-family: var(--font-sans); font-size: 0.75rem; color: var(--ink-muted); }
+
+/* Explorer pieces placed inside the article: wider than the prose column,
+   with their old standalone headings hidden (the prose introduces them). */
+.story .embedded {
+  width: min(1152px, calc(100vw - 3rem));
+  margin: 2rem 0 2.5rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.embedded .section { padding-top: 0; }
+.embedded .section-header { display: none; }
+.embedded p { margin: 0 0 0.6rem; }
