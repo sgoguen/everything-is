@@ -1,6 +1,7 @@
 module EverythingIs.App
 
 open System
+open Fable.Core
 open Feliz
 open EverythingIs.Iso
 open EverythingIs.Visuals
@@ -8,6 +9,43 @@ open EverythingIs.Visuals
 // =============================================================================
 // Curated Presets & Code Snippets
 // =============================================================================
+
+// Vite bundles the repository-owned Markdown as text and watches it in dev mode.
+[<ImportDefault("../content/article.md?raw")>]
+let private articleMarkdown: string = jsNative
+
+[<Import("renderMarkdown", "./markdown.js")>]
+let private markdownToHtml (markdown: string) : string = jsNative
+
+[<Import("highlightFSharp", "./markdown.js")>]
+let private highlightFSharp (code: string) : string = jsNative
+
+let private fsharpBlock (code: string) =
+    Html.pre [
+        prop.className "code-block"
+        prop.children [
+            Html.code [ prop.className "language-fsharp"; prop.innerHtml (highlightFSharp code) ]
+        ]
+    ]
+
+// The article marks widget spots with <!-- widget: name -->. Split there, so
+// each Markdown chunk renders as HTML and each marker becomes a live component.
+// Regex.Split with a capture group alternates: text, name, text, name, ...
+let private articleParts =
+    System.Text.RegularExpressions.Regex.Split(articleMarkdown, @"<!--\s*widget:\s*([\w-]+)\s*-->")
+    |> Array.mapi (fun i part -> if i % 2 = 0 then Choice1Of2(markdownToHtml part) else Choice2Of2 part)
+
+let private storyIntro () =
+    Html.article [
+        prop.className "story"
+        prop.children [
+            for i, part in Array.indexed articleParts do
+                match part with
+                // Trusted author content only; Markdown can include HTML for anchors.
+                | Choice1Of2 html -> Html.div [ prop.key i; prop.className "story-chunk"; prop.innerHtml html ]
+                | Choice2Of2 name -> Html.div [ prop.key i; prop.children [ EverythingIs.Widgets.render name ] ]
+        ]
+    ]
 
 let private presets: (string * bigint) list =
     [ ("0 · ∅", 0I)
@@ -315,6 +353,8 @@ let App () =
                         Html.nav [
                             prop.className "nav-links"
                             prop.children [
+                                Html.a [ prop.href "#story"; prop.text "The story" ]
+                                Html.a [ prop.href "#iso"; prop.text "Iso" ]
                                 Html.a [ prop.href "#shapeshifter"; prop.text "Shapeshifter" ]
                                 Html.a [ prop.href "#groupoid"; prop.text "Groupoid" ]
                                 Html.a [ prop.href "#borrowing"; prop.text "Borrowing" ]
@@ -336,6 +376,7 @@ let App () =
                 // HERO & TRIBUTE
                 // =============================================================
                 Html.section [
+                    prop.id "story"
                     prop.className "hero"
                     prop.children [
                         Html.div [
@@ -347,18 +388,7 @@ let App () =
                                 ]
                             ]
                         ]
-                        Html.h1 [
-                            prop.children [
-                                Html.text "Shapeshifting Data Types with "
-                                Html.em [ prop.text "Isomorphisms" ]
-                                Html.text " & "
-                                Html.em [ prop.text "Hylomorphisms" ]
-                            ]
-                        ]
-                        Html.p [
-                            prop.className "hero-lead"
-                            prop.text "Every natural number is simultaneously a finite set, a sequence, a pair, a hereditarily finite set, an ordered rose tree, a directed graph, a DAG, and a hypergraph. Move freely between them—and borrow operations from one mathematical world to run inside another."
-                        ]
+                        storyIntro ()
 
                         // Main Interactive Scrubber
                         Html.div [
@@ -850,17 +880,14 @@ let App () =
                                         Html.div [
                                             prop.style [ style.marginTop 14 ]
                                             prop.children [
-                                                Html.pre [
-                                                    prop.className "code-block"
-                                                    prop.text (
+                                                fsharpBlock (
                                                         sprintf
                                                             "let converter =\n    iso {\n        yield! %s\n        yield! %s.Invert()\n    }\n// Equivalent: withE %s %s"
                                                             srcM.EncoderExpr
                                                             dstM.EncoderExpr
                                                             srcM.EncoderExpr
                                                             dstM.EncoderExpr
-                                                    )
-                                                ]
+                                                )
                                             ]
                                         ]
                                     ]
@@ -1110,7 +1137,7 @@ let App () =
                                         Html.div [
                                             prop.children [
                                                 Html.strong [ prop.text "F# one-liner: " ]
-                                                Html.code [ prop.style [ style.fontFamily "JetBrains Mono, monospace" ]; prop.text borrowFSharpExpr ]
+                                                Html.code [ prop.className "borrowed-code"; prop.innerHtml (highlightFSharp borrowFSharpExpr) ]
                                             ]
                                         ]
                                         Html.div [
@@ -1345,10 +1372,7 @@ let App () =
                                             ]
                                     ]
                                 ]
-                                Html.pre [
-                                    prop.className "code-block"
-                                    prop.text (codeSnippet codeTab)
-                                ]
+                                fsharpBlock (codeSnippet codeTab)
                             ]
                         ]
                     ]

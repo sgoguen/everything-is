@@ -176,6 +176,144 @@ a:hover {
   margin: 0 0 1.75rem;
 }
 
+/* Markdown article: style semantic HTML so the prose stays plain Markdown. */
+[id] {
+  scroll-margin-top: 8rem;
+}
+
+.story {
+  display: flow-root;
+  max-width: 760px;
+  margin: 0 0 2.5rem;
+  font-size: 1.04rem;
+  line-height: 1.8;
+}
+
+.story p {
+  margin: 0 0 1.3rem;
+}
+
+.story h1 {
+  margin-bottom: 2.5rem;
+}
+
+.story-chunk > p:has(img) {
+  float: left;
+  width: 170px;
+  margin: 0 1.75rem 1rem 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.story img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 5px;
+  margin-bottom: 0.6rem;
+}
+
+.story-chunk > p:has(img) em {
+  display: block;
+  font-style: normal;
+}
+
+.story h2 {
+  clear: both;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  margin: 3rem 0 1.25rem;
+}
+
+.story pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  background: #1c1917;
+  color: #f5f5f4;
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  margin: 1.25rem 0 1.5rem;
+  white-space: pre;
+}
+
+.story pre code {
+  font: inherit;
+}
+
+/* Token colors shared by Markdown and the live F# examples. */
+.story pre .token.comment, .code-block .token.comment { color: #a8a29e; font-style: italic; }
+.story pre .token.keyword, .code-block .token.keyword { color: #c4b5fd; }
+.story pre .token.string, .code-block .token.string { color: #bef264; }
+.story pre .token.number, .code-block .token.number,
+.story pre .token.boolean, .code-block .token.boolean { color: #fdba74; }
+.story pre .token.function, .code-block .token.function { color: #93c5fd; }
+.story pre .token.class-name, .code-block .token.class-name,
+.story pre .token.builtin, .code-block .token.builtin { color: #67e8f9; }
+.story pre .token.operator, .code-block .token.operator { color: #f9a8d4; }
+.story pre .token.punctuation, .code-block .token.punctuation { color: #d6d3d1; }
+.code-block code { font: inherit; }
+
+.borrowed-code { font-family: var(--font-mono); }
+.borrowed-code .token.keyword { color: #6d28d9; }
+.borrowed-code .token.number, .borrowed-code .token.boolean { color: #9a3412; }
+.borrowed-code .token.operator { color: #9d174d; }
+.borrowed-code .token.function, .borrowed-code .token.class-name { color: #1d4ed8; }
+.borrowed-code .token.string { color: #166534; }
+
+.story :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-alt);
+  padding: 0.1em 0.25em;
+  border-radius: 3px;
+}
+
+.story blockquote {
+  margin: 2rem 0;
+  padding: 1.4rem 1.5rem 0.2rem;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.story h3 {
+  margin: 0 0 1rem;
+  font-size: 1.08rem;
+}
+
+.story table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+
+.story th, .story td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .story-chunk > p:has(img) {
+    float: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .story blockquote {
+    padding: 1.1rem 0.85rem 0.1rem;
+  }
+
+  .nav-links {
+    gap: 0.5rem 0.85rem;
+  }
+}
+
 /* Primary Control Strip */
 .control-bar {
   background: var(--surface);
@@ -906,3 +1044,46 @@ a:hover {
   padding: 0.9rem 1.1rem;
   font-size: 0.86rem;
 }
+
+/* ---- Article widgets ---- */
+.widget {
+  margin: 1.75rem 0 2rem;
+  padding: 1.25rem 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.widget figcaption { margin-top: 1rem; }
+.widget-muted { color: var(--ink-muted); font-size: 0.85rem; }
+.widget-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+.widget > .widget-number { margin-bottom: 1rem; }
+.widget-number { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.widget-number input {
+  width: 5.5rem; padding: 0.35rem 0.5rem; font: inherit; font-family: var(--font-mono);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg);
+}
+.widget-toggle { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; }
+.widget-toggle button {
+  font: inherit; font-size: 0.85rem; padding: 0.35rem 0.85rem; border: 0; background: transparent; cursor: pointer; color: var(--ink-secondary);
+}
+.widget-toggle button.active { background: var(--ink); color: #fff; }
+.wbit-grid { display: grid; gap: 0.35rem; overflow-x: auto; }
+.wbit-grid hr { border: 0; border-top: 2px solid var(--border-strong); margin: 0.15rem 0; }
+.bit-row { display: flex; align-items: center; gap: 0.3rem; }
+.bit-row-label { width: 4.5rem; flex: none; font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-secondary); text-align: right; padding-right: 0.4rem; }
+.bit-row-set { margin-left: 0.9rem; font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; }
+.bit-cell {
+  width: 2.1rem; height: 2.1rem; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 0.95rem; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-muted);
+}
+.bit-cell.header { border: 0; background: transparent; font-size: 0.75rem; height: 1.2rem; }
+.bit-cell.clickable { cursor: pointer; font: inherit; font-family: var(--font-mono); }
+.bit-cell.clickable:hover { border-color: var(--ink-muted); }
+.bit-cell.on { color: #fff; font-weight: 600; border-color: transparent; }
+.bit-cell.on.accent { background: var(--accent); }
+.bit-cell.on.cobalt { background: var(--cobalt); }
+.bit-cell.on.teal { background: var(--teal); }

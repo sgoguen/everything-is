@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Include="Iso.fs" />
     <Compile Include="Visuals.fs" />
+    <Compile Include="Widgets.fs" />
     <Compile Include="App.fs" />
     <Compile Include="Main.fs" />
   </ItemGroup>
