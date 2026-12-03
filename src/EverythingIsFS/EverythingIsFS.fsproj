@@ -19,7 +19,6 @@
     <Compile Include="MetaFSharp.fs" />
     <Compile Include="AutoConstructor.fs" />
     <Compile Include="Example1.fs" />
-    
     <Compile Include="Example2.fs" />
     <Compile Include="Example3.fs" />
     <Compile Include="Example4.fs" />

@@ -1,0 +1,5 @@
+node_modules/
+src/fable/
+dist/
+src/bin/
+src/obj/
