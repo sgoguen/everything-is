@@ -3,7 +3,7 @@
 [![Paul Tarau](https://ptarau.github.io/image001.jpg)](https://ptarau.github.io/)
 _Photograph from [Paul’s homepage](https://ptarau.github.io/)._
 
-**I want to dedicate today’s post to the late Paul Tarau.**
+**I want to dedicate today’s post to the late Paul Tarau who passed away in March 2026.**
 
 I came across Paul’s work while following along with Tomas Petricek’s class on
 programming systems. Tomas had his students build a handful of small programming
@@ -11,7 +11,7 @@ languages, and Prolog was one of them. When I went looking for Prolog
 implementations, I kept running into Paul. He had written them in Java, in
 Python, and in more languages than I could keep track of.
 
-Paul was also interested in giving every program its own number. Not just any
+Paul was also interested in bijective Gödel numberings, giving every program its own number. Not just any
 numbering, either. He wanted one where every program gets exactly one number and
 every number is exactly one program. No gaps, no repeats. I had been playing
 with that idea myself, using tiny toy languages. Then I found Paul’s paper,
@@ -589,5 +589,7 @@ along the way:
 <!-- widget: code -->
 
 Paul had a way of finding these playful, surprising connections between things
-that look nothing alike, and then writing them down so clearly that you could
-run them yourself. I’m grateful I got to learn from his work. Thank you, Paul.
+that look nothing alike, and then writing them down [so clearly that you could
+run them yourself](https://github.com/ptarau/papers_with_code). I’m grateful I got to learn from his work. Thank you, Paul!
+
+
