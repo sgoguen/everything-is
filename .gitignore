@@ -13,4 +13,10 @@ obj/
 .vscode/settings.json
 
 
+# Tooling / stray local caches
 .nuget/
+.local/
+Library/
+
+.local/
+Library/
