@@ -576,7 +576,7 @@ outfit can be a way to store data more compactly.
 And this brings me back to where I started, giving every program its own number.
 If you can find an `Iso` between programs and numbers, then every number _is_ a
 program. You can count through all of them, generate random ones, and borrow
-operations between them. Every bit counts.
+operations between them. [Every bit counts](https://www.microsoft.com/en-us/research/publication/functional-pearl-every-bit-counts/).
 
 <a id="all-code"></a>
 
